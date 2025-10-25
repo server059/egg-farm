@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Egg Farm Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/utils.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="text-6xl mb-4">🐔</div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2" data-app-name>Egg Farm</h1>
+            <p class="text-gray-600">Management System</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white rounded-lg shadow-xl p-8">
+            <!-- Login View -->
+            <div id="login-view">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Login</h2>
+
+                <!-- Role Selection -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-900 mb-3">Pilih Peran Anda</label>
+                    <div class="space-y-3">
+                        <!-- Penajaga Kandang -->
+                        <button onclick="selectRole('penajaga')" id="btn-penajaga" class="w-full p-4 border-2 border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition text-left role-btn" data-role="penajaga">
+                            <div class="flex items-center">
+                                <div class="text-3xl mr-3">👨‍🌾</div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Penajaga Kandang</p>
+                                    <p class="text-sm text-gray-600">Input data produksi harian</p>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- Owner -->
+                        <button onclick="selectRole('owner')" id="btn-owner" class="w-full p-4 border-2 border-gray-300 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-left role-btn" data-role="owner">
+                            <div class="flex items-center">
+                                <div class="text-3xl mr-3">👔</div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Owner</p>
+                                    <p class="text-sm text-gray-600">Lihat laporan dan analisis</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-form" class="hidden">
+                    <form onsubmit="handleLogin(event)">
+                        <!-- Username -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-900 mb-2">Username</label>
+                            <input type="text" id="username" required placeholder="Masukkan username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-900 mb-2">Password</label>
+                            <input type="password" id="password" required placeholder="Masukkan password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition mb-3">
+                            Login
+                        </button>
+                    </form>
+
+                    <!-- Links -->
+                    <div class="space-y-2 text-sm">
+                        <button onclick="showForgotPassword()" class="w-full text-blue-600 hover:text-blue-800 font-semibold">Lupa Password?</button>
+                        <button onclick="showRegister()" class="w-full text-green-600 hover:text-green-800 font-semibold">Daftar Akun Baru</button>
+                        <button onclick="backToRoleSelection()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-900 font-bold py-2 px-4 rounded-lg transition">Kembali</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register View -->
+            <div id="register-view" class="hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Daftar Akun Baru</h2>
+                <form onsubmit="handleRegister(event)">
+                    <!-- Name -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Nama Lengkap</label>
+                        <input type="text" id="reg-name" required placeholder="Nama lengkap" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Email</label>
+                        <input type="email" id="reg-email" required placeholder="Email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Username -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Username</label>
+                        <input type="text" id="reg-username" required placeholder="Username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Password</label>
+                        <input type="password" id="reg-password" required placeholder="Password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Konfirmasi Password</label>
+                        <input type="password" id="reg-confirm-password" required placeholder="Konfirmasi password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Role -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Peran</label>
+                        <select id="reg-role" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="">Pilih Peran</option>
+                            <option value="penajaga">Penajaga Kandang</option>
+                            <option value="owner">Owner</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition mb-3">
+                        Daftar
+                    </button>
+                </form>
+
+                <!-- Back Button -->
+                <button onclick="showLogin()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-900 font-bold py-2 px-4 rounded-lg transition">
+                    Kembali ke Login
+                </button>
+            </div>
+
+            <!-- Forgot Password View -->
+            <div id="forgot-view" class="hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Lupa Password</h2>
+                <form onsubmit="handleForgotPassword(event)">
+                    <!-- Email -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Email</label>
+                        <input type="email" id="forgot-email" required placeholder="Masukkan email Anda" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Info -->
+                    <div class="mb-6 bg-blue-50 border-l-4 border-blue-500 p-3 text-sm text-gray-700">
+                        <p>Link reset password akan dikirim ke email Anda.</p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-lg transition mb-3">
+                        Kirim Link Reset
+                    </button>
+                </form>
+
+                <!-- Back Button -->
+                <button onclick="showLogin()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-900 font-bold py-2 px-4 rounded-lg transition">
+                    Kembali ke Login
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6">
+            <a href="/welcome.html" class="text-blue-600 hover:text-blue-800 text-sm">← Kembali ke Halaman Utama</a>
+        </div>
+    </div>
+
+    <script>
+        let selectedRole = null;
+
+        // View Management
+        function showLogin() {
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('register-view').classList.add('hidden');
+            document.getElementById('forgot-view').classList.add('hidden');
+            backToRoleSelection();
+        }
+
+        function showRegister() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('register-view').classList.remove('hidden');
+            document.getElementById('forgot-view').classList.add('hidden');
+        }
+
+        function showForgotPassword() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('register-view').classList.add('hidden');
+            document.getElementById('forgot-view').classList.remove('hidden');
+        }
+
+        // Role Selection
+        function selectRole(role) {
+            selectedRole = role;
+            
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50', 'border-green-500', 'bg-green-50');
+                btn.classList.add('border-gray-300');
+            });
+
+            const selectedBtn = document.getElementById(`btn-${role}`);
+            selectedBtn.classList.remove('border-gray-300');
+            if (role === 'penajaga') {
+                selectedBtn.classList.add('border-blue-500', 'bg-blue-50');
+            } else {
+                selectedBtn.classList.add('border-green-500', 'bg-green-50');
+            }
+
+            document.getElementById('login-form').classList.remove('hidden');
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'bg-green-600', 'hover:bg-green-700');
+            if (role === 'penajaga') {
+                submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            } else {
+                submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            }
+        }
+
+        function backToRoleSelection() {
+            selectedRole = null;
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50', 'border-green-500', 'bg-green-50');
+                btn.classList.add('border-gray-300');
+            });
+        }
+
+        // Login Handler
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Demo users
+            const demoUsers = {
+                'penajaga1': { password: 'password123', role: 'penajaga' },
+                'owner1': { password: 'password123', role: 'owner' }
+            };
+
+            if (demoUsers[username] && demoUsers[username].password === password) {
+                localStorage.setItem('userRole', demoUsers[username].role);
+                localStorage.setItem('username', username);
+
+                if (demoUsers[username].role === 'penajaga') {
+                    window.location.href = '/input-pro-v3.html';
+                } else {
+                    window.location.href = '/dashboard-pro-v3.html';
+                }
+            } else {
+                alert('Username atau password salah!\n\nDemo Users:\npenajaga1 / password123\nowner1 / password123');
+            }
+        }
+
+        // Register Handler
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            const role = document.getElementById('reg-role').value;
+
+            if (password !== confirmPassword) {
+                alert('Password tidak cocok!');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password minimal 6 karakter!');
+                return;
+            }
+
+            // Save to localStorage (demo)
+            const newUser = {
+                username: username,
+                email: email,
+                name: name,
+                password: password,
+                role: role,
+                created_at: new Date().toISOString()
+            };
+
+            let users = JSON.parse(localStorage.getItem('eggfarm_users') || '[]');
+            
+            if (users.find(u => u.username === username)) {
+                alert('Username sudah terdaftar!');
+                return;
+            }
+
+            users.push(newUser);
+            localStorage.setItem('eggfarm_users', JSON.stringify(users));
+
+            alert('Akun berhasil dibuat! Silakan login dengan akun baru Anda.');
+            
+            // Clear form
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-username').value = '';
+            document.getElementById('reg-password').value = '';
+            document.getElementById('reg-confirm-password').value = '';
+            document.getElementById('reg-role').value = '';
+
+            showLogin();
+        }
+
+        // Forgot Password Handler
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('forgot-email').value;
+            
+            // Demo: just show success message
+            alert('Link reset password telah dikirim ke email: ' + email + '\n\nUntuk demo, gunakan:\npenajaga1 / password123\nowner1 / password123');
+            
+            document.getElementById('forgot-email').value = '';
+            showLogin();
+        }
+    </script>
+</body>
+</html>

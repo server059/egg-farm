@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan - Egg Farm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script src="/utils.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- SIDEBAR -->
+        <div class="sidebar w-64 text-white p-6 overflow-y-auto">
+            <div class="mb-8 text-center">
+                <div class="mb-3" data-logo-target>
+                    <i class="fas fa-egg text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-2" data-app-name>🐔 Egg Farm</h1>
+                <p class="text-purple-200 text-sm">Management System</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="/dashboard-pro-v3.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-chart-line w-5"></i> Dashboard
+                </a>
+                <a href="/input-pro-v4.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-egg w-5"></i> Produksi
+                </a>
+                <a href="/ayam-pro.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-dove w-5"></i> Manajemen Ayam
+                </a>
+                <a href="/sales-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-shopping-cart w-5"></i> Penjualan
+                </a>
+                <a href="/reports-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg bg-purple-700">
+                    <i class="fas fa-file-alt w-5"></i> Laporan
+                </a>
+                <a href="/settings.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-cog w-5"></i> Pengaturan
+                </a>
+            </nav>
+        </div>
+
+        <!-- MAIN -->
+        <div class="flex-1 flex flex-col">
+            <!-- TOP BAR -->
+            <div class="bg-white border-b border-gray-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">📊 Laporan & Analisis</h2>
+                        <p class="text-gray-500 text-sm mt-1">Lihat laporan produksi, penjualan, ayam, dan export ke Excel</p>
+                    </div>
+                    <div class="text-right flex items-center gap-4">
+                        <div>
+                            <p class="text-gray-700 font-semibold" id="user-info">User: -</p>
+                            <p class="text-gray-500 text-sm" id="current-date">-</p>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="flex-1 overflow-auto p-6">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-6">
+                        <p class="text-blue-100 text-sm">Total Produksi</p>
+                        <p class="text-4xl font-bold mt-2" id="report-prod">0</p>
+                        <p class="text-blue-100 text-xs mt-2">butir</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg p-6">
+                        <p class="text-orange-100 text-sm">Total Penjualan</p>
+                        <p class="text-4xl font-bold mt-2" id="report-sold">0</p>
+                        <p class="text-orange-100 text-xs mt-2">butir</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-6">
+                        <p class="text-green-100 text-sm">Total Revenue</p>
+                        <p class="text-3xl font-bold mt-2" id="report-revenue">Rp 0</p>
+                        <p class="text-green-100 text-xs mt-2">pendapatan</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg p-6">
+                        <p class="text-purple-100 text-sm">Rata-rata Harga</p>
+                        <p class="text-3xl font-bold mt-2" id="report-avg">Rp 0</p>
+                        <p class="text-purple-100 text-xs mt-2">per butir</p>
+                    </div>
+                </div>
+
+                <!-- Export Section -->
+                <div class="bg-white rounded-lg shadow p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-download text-green-600 mr-2"></i>Export ke Excel</h3>
+                    <div class="grid grid-cols-4 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal Mulai</label>
+                            <input type="date" id="export-start-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal Akhir</label>
+                            <input type="date" id="export-end-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Data</label>
+                            <select id="export-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                <option value="all">Semua Data</option>
+                                <option value="produksi">Produksi Telur</option>
+                                <option value="penjualan">Penjualan</option>
+                                <option value="ayam">Manajemen Ayam</option>
+                                <option value="ringkasan">Ringkasan Laporan</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="exportToExcel()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-lg transition">
+                                <i class="fas fa-file-excel mr-2"></i>Export Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">📈 Produksi 30 Hari</h3>
+                        <canvas id="prodChart"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">💰 Penjualan 30 Hari</h3>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">📊 Perbandingan Produksi vs Penjualan</h3>
+                        <canvas id="compChart"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">💵 Revenue Harian</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-table text-purple-600 mr-2"></i>Detail Penjualan</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Tanggal</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Pembeli</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Jumlah</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Harga/Butir</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table" class="divide-y divide-gray-200">
+                                <tr><td colspan="5" class="px-6 py-8 text-center text-gray-500">Belum ada data</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let productions = JSON.parse(localStorage.getItem('eggfarm_productions') || '[]');
+        let sales = JSON.parse(localStorage.getItem('eggfarm_sales') || '[]');
+        let ayamMasuk = JSON.parse(localStorage.getItem('eggfarm_ayam_masuk') || '[]');
+        let ayamKeluar = JSON.parse(localStorage.getItem('eggfarm_ayam_keluar') || '[]');
+
+        function loadUserInfo() {
+            const username = localStorage.getItem('username') || 'Guest';
+            const today = new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+            document.getElementById('user-info').textContent = `User: ${username}`;
+            document.getElementById('current-date').textContent = today;
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('export-start-date').valueAsDate = startDate;
+            document.getElementById('export-end-date').valueAsDate = today;
+        }
+
+        function updateReports() {
+            const prod = productions.reduce((s, p) => s + p.quantity, 0);
+            const sold = sales.reduce((s, s_) => s + s_.quantity, 0);
+            const revenue = sales.reduce((s, s_) => s + s_.total, 0);
+            const avg = sold > 0 ? Math.round(revenue / sold) : 0;
+
+            document.getElementById('report-prod').textContent = prod;
+            document.getElementById('report-sold').textContent = sold;
+            document.getElementById('report-revenue').textContent = 'Rp ' + revenue.toLocaleString('id-ID');
+            document.getElementById('report-avg').textContent = 'Rp ' + avg.toLocaleString('id-ID');
+
+            updateTable();
+            initCharts();
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('report-table');
+            tbody.innerHTML = sales.length ? sales.map(s => `<tr class="hover:bg-gray-50"><td class="px-6 py-4">${s.date}</td><td class="px-6 py-4">${s.buyer}</td><td class="px-6 py-4 text-right">${s.quantity}</td><td class="px-6 py-4 text-right">Rp ${s.price.toLocaleString('id-ID')}</td><td class="px-6 py-4 text-right font-semibold text-green-600">Rp ${s.total.toLocaleString('id-ID')}</td></tr>`).join('') : '<tr><td colspan="5" class="px-6 py-8 text-center text-gray-500">Belum ada data</td></tr>';
+        }
+
+        function initCharts() {
+            const last30 = [];
+            const prodData = [];
+            const salesData = [];
+            const revenueData = [];
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                last30.push(d.toLocaleDateString('id-ID', {month: 'short', day: 'numeric'}));
+                prodData.push(productions.filter(p => p.date === dateStr).reduce((s, p) => s + p.quantity, 0));
+                salesData.push(sales.filter(s => s.date === dateStr).reduce((s, s_) => s + s_.quantity, 0));
+                revenueData.push(sales.filter(s => s.date === dateStr).reduce((s, s_) => s + s_.total, 0));
+            }
+
+            new Chart(document.getElementById('prodChart'), {type: 'line', data: {labels: last30, datasets: [{label: 'Produksi', data: prodData, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', tension: 0.4, fill: true}]}, options: {responsive: true}});
+            new Chart(document.getElementById('salesChart'), {type: 'bar', data: {labels: last30, datasets: [{label: 'Penjualan', data: salesData, backgroundColor: '#f59e0b'}]}, options: {responsive: true}});
+            new Chart(document.getElementById('compChart'), {type: 'doughnut', data: {labels: ['Produksi', 'Terjual', 'Stock'], datasets: [{data: [prodData.reduce((a,b)=>a+b,0), salesData.reduce((a,b)=>a+b,0), prodData.reduce((a,b)=>a+b,0) - salesData.reduce((a,b)=>a+b,0)], backgroundColor: ['#3b82f6', '#f59e0b', '#10b981']}]}, options: {responsive: true}});
+            new Chart(document.getElementById('revenueChart'), {type: 'line', data: {labels: last30, datasets: [{label: 'Revenue', data: revenueData, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', tension: 0.4, fill: true}]}, options: {responsive: true}});
+        }
+
+        function exportToExcel() {
+            const startDate = document.getElementById('export-start-date').value;
+            const endDate = document.getElementById('export-end-date').value;
+            const exportType = document.getElementById('export-type').value;
+
+            if (!startDate || !endDate) {
+                alert('Pilih rentang tanggal terlebih dahulu');
+                return;
+            }
+
+            const workbook = XLSX.utils.book_new();
+            const timestamp = new Date().toLocaleDateString('id-ID');
+
+            if (exportType === 'all' || exportType === 'produksi') {
+                const prodData = productions.filter(p => p.date >= startDate && p.date <= endDate);
+                const prodSheet = XLSX.utils.json_to_sheet(prodData.map(p => ({
+                    'Tanggal': p.date,
+                    'Kandang': p.kandang,
+                    'Tingkat': p.tingkat,
+                    'Kategori': p.category,
+                    'Jumlah (Butir)': p.quantity
+                })));
+                XLSX.utils.book_append_sheet(workbook, prodSheet, 'Produksi');
+            }
+
+            if (exportType === 'all' || exportType === 'penjualan') {
+                const salesData = sales.filter(s => s.date >= startDate && s.date <= endDate);
+                const salesSheet = XLSX.utils.json_to_sheet(salesData.map(s => ({
+                    'Tanggal': s.date,
+                    'Pembeli': s.buyer,
+                    'Jumlah (Butir)': s.quantity,
+                    'Harga/Butir': 'Rp ' + s.price.toLocaleString('id-ID'),
+                    'Total': 'Rp ' + s.total.toLocaleString('id-ID')
+                })));
+                XLSX.utils.book_append_sheet(workbook, salesSheet, 'Penjualan');
+            }
+
+            if (exportType === 'all' || exportType === 'ayam') {
+                const masukData = ayamMasuk.filter(a => a.date >= startDate && a.date <= endDate);
+                const keluarData = ayamKeluar.filter(a => a.date >= startDate && a.date <= endDate);
+                
+                const masukSheet = XLSX.utils.json_to_sheet(masukData.map(a => ({
+                    'Tanggal': a.date,
+                    'Kandang': a.kandang,
+                    'Tingkat': a.tingkat,
+                    'Jumlah (Ekor)': a.quantity,
+                    'Keterangan': a.keterangan
+                })));
+                XLSX.utils.book_append_sheet(workbook, masukSheet, 'Ayam Masuk');
+
+                const keluarSheet = XLSX.utils.json_to_sheet(keluarData.map(a => ({
+                    'Tanggal': a.date,
+                    'Kandang': a.kandang,
+                    'Tingkat': a.tingkat,
+                    'Alasan': a.alasan,
+                    'Jumlah (Ekor)': a.quantity,
+                    'Keterangan': a.keterangan
+                })));
+                XLSX.utils.book_append_sheet(workbook, keluarSheet, 'Ayam Keluar');
+            }
+
+            if (exportType === 'all' || exportType === 'ringkasan') {
+                const prodTotal = productions.filter(p => p.date >= startDate && p.date <= endDate).reduce((s, p) => s + p.quantity, 0);
+                const salesTotal = sales.filter(s => s.date >= startDate && s.date <= endDate).reduce((s, s_) => s + s_.quantity, 0);
+                const revenueTotal = sales.filter(s => s.date >= startDate && s.date <= endDate).reduce((s, s_) => s + s_.total, 0);
+                const ayamMasukTotal = ayamMasuk.filter(a => a.date >= startDate && a.date <= endDate).reduce((s, a) => s + a.quantity, 0);
+                const ayamKeluarTotal = ayamKeluar.filter(a => a.date >= startDate && a.date <= endDate).reduce((s, a) => s + a.quantity, 0);
+                const ayamMatiTotal = ayamKeluar.filter(a => a.date >= startDate && a.date <= endDate && a.alasan === 'Mati').reduce((s, a) => s + a.quantity, 0);
+
+                const ringkasanData = [
+                    { 'Kategori': 'Produksi Telur', 'Nilai': prodTotal + ' butir' },
+                    { 'Kategori': 'Penjualan Telur', 'Nilai': salesTotal + ' butir' },
+                    { 'Kategori': 'Stock Telur', 'Nilai': (prodTotal - salesTotal) + ' butir' },
+                    { 'Kategori': 'Revenue', 'Nilai': 'Rp ' + revenueTotal.toLocaleString('id-ID') },
+                    { 'Kategori': 'Ayam Masuk', 'Nilai': ayamMasukTotal + ' ekor' },
+                    { 'Kategori': 'Ayam Keluar', 'Nilai': ayamKeluarTotal + ' ekor' },
+                    { 'Kategori': 'Ayam Mati', 'Nilai': ayamMatiTotal + ' ekor' },
+                    { 'Kategori': 'Stok Ayam', 'Nilai': (ayamMasukTotal - ayamKeluarTotal) + ' ekor' }
+                ];
+                const ringkasanSheet = XLSX.utils.json_to_sheet(ringkasanData);
+                XLSX.utils.book_append_sheet(workbook, ringkasanSheet, 'Ringkasan');
+            }
+
+            XLSX.writeFile(workbook, `Laporan_Egg_Farm_${startDate}_to_${endDate}.xlsx`);
+            alert('✅ File Excel berhasil didownload!');
+        }
+
+        function logout() {
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = '/login.html';
+        }
+
+        loadUserInfo();
+        setDefaultDates();
+        updateReports();
+    </script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan - Egg Farm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/utils.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .tab { display: none; }
+        .tab.active { display: block; }
+        .tab-btn.active { background-color: #667eea; color: white; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- SIDEBAR -->
+        <div class="sidebar w-64 text-white p-6 overflow-y-auto">
+            <div class="mb-8 text-center">
+                <div class="mb-3" data-logo-target>
+                    <i class="fas fa-egg text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-2">🐔 Egg Farm</h1>
+                <p class="text-purple-200 text-sm">Management System</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="/dashboard-pro-v3.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-chart-line w-5"></i> Dashboard
+                </a>
+                <a href="/input-pro-v4.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-egg w-5"></i> Produksi
+                </a>
+                <a href="/ayam-pro.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-dove w-5"></i> Manajemen Ayam
+                </a>
+                <a href="/sales-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-shopping-cart w-5"></i> Penjualan
+                </a>
+                <a href="/reports-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-file-alt w-5"></i> Laporan
+                </a>
+                <a href="/settings.html" class="flex items-center gap-3 p-3 rounded-lg bg-purple-700">
+                    <i class="fas fa-cog w-5"></i> Pengaturan
+                </a>
+            </nav>
+        </div>
+
+        <!-- MAIN -->
+        <div class="flex-1 flex flex-col">
+            <!-- TOP BAR -->
+            <div class="bg-white border-b border-gray-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">⚙️ Pengaturan Aplikasi</h2>
+                        <p class="text-gray-500 text-sm mt-1">Kelola konfigurasi dan preferensi sistem</p>
+                    </div>
+                    <div class="text-right flex items-center gap-4">
+                        <div>
+                            <p class="text-gray-700 font-semibold" id="user-info">User: -</p>
+                            <p class="text-gray-500 text-sm" id="current-date">-</p>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="flex-1 overflow-auto p-6">
+                <div class="grid grid-cols-4 gap-6">
+                    <!-- MENU -->
+                    <div class="col-span-1">
+                        <div class="bg-white rounded-lg shadow p-4 sticky top-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Menu</h3>
+                            <div class="space-y-2">
+                                <button onclick="switchTab('general')" class="tab-btn active w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition flex items-center gap-2">
+                                    <i class="fas fa-sliders-h"></i> Umum
+                                </button>
+                                <button onclick="switchTab('branding')" class="tab-btn w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition flex items-center gap-2">
+                                    <i class="fas fa-palette"></i> Branding
+                                </button>
+                                <button onclick="switchTab('company')" class="tab-btn w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition flex items-center gap-2">
+                                    <i class="fas fa-building"></i> Perusahaan
+                                </button>
+                                <button onclick="switchTab('data')" class="tab-btn w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition flex items-center gap-2">
+                                    <i class="fas fa-database"></i> Data
+                                </button>
+                                <button onclick="switchTab('about')" class="tab-btn w-full text-left px-4 py-2 rounded-lg hover:bg-gray-100 transition flex items-center gap-2">
+                                    <i class="fas fa-info-circle"></i> Tentang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONTENT -->
+                    <div class="col-span-3">
+                        <!-- GENERAL -->
+                        <div id="general" class="tab active bg-white rounded-lg shadow p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-sliders-h text-blue-600 mr-2"></i>Pengaturan Umum</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Bahasa</label>
+                                    <select id="language" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                        <option value="id">🇮🇩 Bahasa Indonesia</option>
+                                        <option value="en">🇬🇧 English</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Zona Waktu</label>
+                                    <select id="timezone" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                        <option value="Asia/Jakarta">Asia/Jakarta (WIB)</option>
+                                        <option value="UTC">UTC</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Mata Uang</label>
+                                    <select id="currency" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                        <option value="IDR">💰 IDR (Rupiah)</option>
+                                        <option value="USD">$ USD</option>
+                                    </select>
+                                </div>
+                                <button onclick="saveGeneralSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg">
+                                    <i class="fas fa-save mr-2"></i>Simpan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- BRANDING -->
+                        <div id="branding" class="tab bg-white rounded-lg shadow p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-palette text-purple-600 mr-2"></i>Branding & Logo</h3>
+                            <div class="space-y-6">
+                                <!-- LOGO UPLOAD -->
+                                <div class="border-2 border-dashed border-purple-300 rounded-lg p-8 text-center hover:border-purple-500 transition cursor-pointer" onclick="document.getElementById('logo-input').click()">
+                                    <div id="logo-display" class="mb-4">
+                                        <i class="fas fa-image text-6xl text-purple-300"></i>
+                                    </div>
+                                    <p class="text-gray-700 font-semibold mb-1">Klik untuk Upload Logo</p>
+                                    <p class="text-gray-500 text-sm">Format: PNG, JPG, SVG (Max 2MB)</p>
+                                    <input type="file" id="logo-input" accept="image/png,image/jpeg,image/svg+xml" style="display:none" onchange="handleLogoUpload(event)">
+                                </div>
+
+                                <!-- LOGO PREVIEW -->
+                                <div id="logo-preview-section" style="display:none" class="bg-gray-50 p-6 rounded-lg">
+                                    <p class="text-sm font-semibold text-gray-700 mb-3">Preview Logo:</p>
+                                    <div class="flex items-center justify-between">
+                                        <img id="logo-preview-img" src="" class="h-20 object-contain">
+                                        <button onclick="removeLogo()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm">
+                                            <i class="fas fa-trash mr-2"></i>Hapus Logo
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="border-t pt-6">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Aplikasi</label>
+                                    <input type="text" id="appName" placeholder="Egg Farm Management" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Warna Tema Utama</label>
+                                    <div class="flex gap-3">
+                                        <input type="color" id="primaryColor" value="#667eea" class="w-16 h-10 rounded-lg cursor-pointer" onchange="updatePrimaryColor()">
+                                        <input type="text" id="primaryColorHex" value="#667eea" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Warna Tema Sekunder</label>
+                                    <div class="flex gap-3">
+                                        <input type="color" id="secondaryColor" value="#764ba2" class="w-16 h-10 rounded-lg cursor-pointer" onchange="updateSecondaryColor()">
+                                        <input type="text" id="secondaryColorHex" value="#764ba2" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+                                    </div>
+                                </div>
+
+                                <button onclick="saveBrandingSettings()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg">
+                                    <i class="fas fa-save mr-2"></i>Simpan Branding
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- COMPANY -->
+                        <div id="company" class="tab bg-white rounded-lg shadow p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-building text-green-600 mr-2"></i>Informasi Perusahaan</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Perusahaan</label>
+                                    <input type="text" id="companyName" placeholder="Masukkan nama perusahaan" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Alamat</label>
+                                    <textarea id="companyAddress" placeholder="Alamat lengkap" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg"></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Telepon</label>
+                                        <input type="tel" id="companyPhone" placeholder="+62 xxx xxxx xxxx" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                                        <input type="email" id="companyEmail" placeholder="email@perusahaan.com" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Website</label>
+                                    <input type="url" id="companyWebsite" placeholder="https://www.perusahaan.com" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <button onclick="saveCompanySettings()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-lg">
+                                    <i class="fas fa-save mr-2"></i>Simpan Perusahaan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- DATA -->
+                        <div id="data" class="tab bg-white rounded-lg shadow p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-database text-red-600 mr-2"></i>Manajemen Data</h3>
+                            <div class="space-y-4">
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                    <p class="text-sm text-yellow-800"><i class="fas fa-exclamation-triangle mr-2"></i>Backup sebelum menghapus data!</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="backupData()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2">
+                                        <i class="fas fa-download"></i> Backup
+                                    </button>
+                                    <button onclick="showRestoreForm()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2">
+                                        <i class="fas fa-upload"></i> Restore
+                                    </button>
+                                </div>
+                                <div class="border-t pt-4">
+                                    <h4 class="font-bold text-gray-800 mb-3">Statistik Data</h4>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="bg-gray-50 p-3 rounded-lg">
+                                            <p class="text-xs text-gray-600">Produksi</p>
+                                            <p class="text-xl font-bold text-blue-600" id="stat-prod">0</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-3 rounded-lg">
+                                            <p class="text-xs text-gray-600">Penjualan</p>
+                                            <p class="text-xl font-bold text-green-600" id="stat-sales">0</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-3 rounded-lg">
+                                            <p class="text-xs text-gray-600">Ayam Masuk</p>
+                                            <p class="text-xl font-bold text-orange-600" id="stat-masuk">0</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-3 rounded-lg">
+                                            <p class="text-xs text-gray-600">Ayam Keluar</p>
+                                            <p class="text-xl font-bold text-red-600" id="stat-keluar">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="clearAllData()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-lg">
+                                    <i class="fas fa-trash mr-2"></i>Hapus Semua Data
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ABOUT -->
+                        <div id="about" class="tab bg-white rounded-lg shadow p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-info-circle text-indigo-600 mr-2"></i>Tentang Aplikasi</h3>
+                            <div class="text-center space-y-4">
+                                <div class="text-6xl">🐔</div>
+                                <h2 class="text-3xl font-bold text-gray-800">Egg Farm v4.0</h2>
+                                <p class="text-gray-600">Sistem Manajemen Peternakan Ayam Petelur</p>
+                                <div class="grid grid-cols-2 gap-4 mt-6">
+                                    <div class="bg-blue-50 p-3 rounded-lg">
+                                        <p class="text-xs text-gray-600">Versi</p>
+                                        <p class="text-xl font-bold text-blue-600">4.0 Professional</p>
+                                    </div>
+                                    <div class="bg-green-50 p-3 rounded-lg">
+                                        <p class="text-xs text-gray-600">Rilis</p>
+                                        <p class="text-xl font-bold text-green-600">Oktober 2025</p>
+                                    </div>
+                                </div>
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
+                                    <p class="text-sm text-blue-800"><strong>Fitur:</strong> Dashboard • Produksi • Ayam • Penjualan • Laporan • Pengaturan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Restore -->
+    <div id="restore-modal" style="display:none" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Restore Data</h3>
+            <input type="file" id="restore-file" accept=".json" class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4">
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('restore-modal').style.display='none'" class="flex-1 bg-gray-300 text-gray-900 font-bold py-2 rounded-lg">Batal</button>
+                <button onclick="performRestore()" class="flex-1 bg-green-600 text-white font-bold py-2 rounded-lg">Restore</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadUserInfo() {
+            const username = localStorage.getItem('username') || 'Guest';
+            const today = new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+            document.getElementById('user-info').textContent = `User: ${username}`;
+            document.getElementById('current-date').textContent = today;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+            if (tabName === 'data') loadDataStats();
+        }
+
+        function saveGeneralSettings() {
+            const settings = {language: document.getElementById('language').value, timezone: document.getElementById('timezone').value, currency: document.getElementById('currency').value};
+            localStorage.setItem('app_settings', JSON.stringify(settings));
+            showToast('✓ Pengaturan umum berhasil disimpan!', 'success');
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('✕ Ukuran file terlalu besar (max 2MB)', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const logoData = e.target.result;
+                localStorage.setItem('app_logo', logoData);
+                document.getElementById('logo-preview-img').src = logoData;
+                document.getElementById('logo-preview-section').style.display = 'block';
+                document.getElementById('logo-display').innerHTML = '<i class="fas fa-check-circle text-6xl text-green-500"></i>';
+                showToast('✓ Logo berhasil diupload!', 'success');
+                applyLogoToAllPages();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeLogo() {
+            localStorage.removeItem('app_logo');
+            document.getElementById('logo-preview-section').style.display = 'none';
+            document.getElementById('logo-display').innerHTML = '<i class="fas fa-image text-6xl text-purple-300"></i>';
+            document.getElementById('logo-input').value = '';
+            showToast('✓ Logo berhasil dihapus!', 'success');
+            applyLogoToAllPages();
+        }
+
+        function applyLogoToAllPages() {
+            const logo = localStorage.getItem('app_logo');
+            const logoElements = document.querySelectorAll('[data-logo-target]');
+            logoElements.forEach(el => {
+                if (logo) {
+                    el.innerHTML = `<img src="${logo}" class="h-8 w-8 object-contain">`;
+                } else {
+                    el.innerHTML = '<i class="fas fa-egg text-2xl"></i>';
+                }
+            });
+        }
+
+        function loadLogoPreview() {
+            const logo = localStorage.getItem('app_logo');
+            if (logo) {
+                document.getElementById('logo-preview-img').src = logo;
+                document.getElementById('logo-preview-section').style.display = 'block';
+                document.getElementById('logo-display').innerHTML = '<i class="fas fa-check-circle text-6xl text-green-500"></i>';
+            }
+        }
+
+        function updatePrimaryColor() {
+            const color = document.getElementById('primaryColor').value;
+            document.getElementById('primaryColorHex').value = color;
+        }
+
+        function updateSecondaryColor() {
+            const color = document.getElementById('secondaryColor').value;
+            document.getElementById('secondaryColorHex').value = color;
+        }
+
+        function saveBrandingSettings() {
+            const appName = document.getElementById('appName').value;
+            const primaryColor = document.getElementById('primaryColor').value;
+            const secondaryColor = document.getElementById('secondaryColor').value;
+            
+            localStorage.setItem('app_name', appName);
+            localStorage.setItem('app_primary_color', primaryColor);
+            localStorage.setItem('app_secondary_color', secondaryColor);
+            
+            showToast('✓ Branding berhasil disimpan!', 'success');
+            
+            // Apply colors to sidebar
+            const sidebars = document.querySelectorAll('.sidebar');
+            sidebars.forEach(sb => {
+                sb.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+            });
+        }
+
+        function saveCompanySettings() {
+            const company = {
+                name: document.getElementById('companyName').value,
+                address: document.getElementById('companyAddress').value,
+                phone: document.getElementById('companyPhone').value,
+                email: document.getElementById('companyEmail').value,
+                website: document.getElementById('companyWebsite').value
+            };
+            localStorage.setItem('company_info', JSON.stringify(company));
+            showToast('✓ Informasi perusahaan berhasil disimpan!', 'success');
+        }
+
+        function loadDataStats() {
+            const prod = JSON.parse(localStorage.getItem('eggfarm_productions') || '[]').length;
+            const sales = JSON.parse(localStorage.getItem('eggfarm_sales') || '[]').length;
+            const masuk = JSON.parse(localStorage.getItem('eggfarm_ayam_masuk') || '[]').length;
+            const keluar = JSON.parse(localStorage.getItem('eggfarm_ayam_keluar') || '[]').length;
+            document.getElementById('stat-prod').textContent = prod;
+            document.getElementById('stat-sales').textContent = sales;
+            document.getElementById('stat-masuk').textContent = masuk;
+            document.getElementById('stat-keluar').textContent = keluar;
+        }
+
+        function showRestoreForm() {
+            document.getElementById('restore-modal').style.display = 'flex';
+        }
+
+        function performRestore() {
+            const file = document.getElementById('restore-file').files[0];
+            if (file) restoreData(file);
+            document.getElementById('restore-modal').style.display = 'none';
+        }
+
+        function clearAllData() {
+            showConfirm('Apakah Anda yakin ingin menghapus SEMUA data? Ini tidak bisa dibatalkan!', function() {
+                localStorage.clear();
+                showToast('✓ Semua data berhasil dihapus!', 'success');
+                setTimeout(() => location.reload(), 1500);
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = '/login.html';
+        }
+
+        // Load saved branding on page load
+        window.addEventListener('load', () => {
+            const appName = localStorage.getItem('app_name');
+            const primaryColor = localStorage.getItem('app_primary_color');
+            const secondaryColor = localStorage.getItem('app_secondary_color');
+            
+            if (appName) document.getElementById('appName').value = appName;
+            if (primaryColor) {
+                document.getElementById('primaryColor').value = primaryColor;
+                document.getElementById('primaryColorHex').value = primaryColor;
+            }
+            if (secondaryColor) {
+                document.getElementById('secondaryColor').value = secondaryColor;
+                document.getElementById('secondaryColorHex').value = secondaryColor;
+            }
+        });
+
+        loadUserInfo();
+        loadLogoPreview();
+        setupSessionTimeout(30);
+    </script>
+</body>
+</html>

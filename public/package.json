@@ -1,0 +1,11 @@
+{
+  "name": "egg-farm",
+  "version": "1.0.0",
+  "description": "Aplikasi Manajemen Peternakan Ayam Petelur",
+  "scripts": {
+    "start": "serve -s ."
+  },
+  "dependencies": {
+    "serve": "^14.2.0"
+  }
+}

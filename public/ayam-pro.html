@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Ayam - Egg Farm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/utils.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- SIDEBAR -->
+        <div class="sidebar w-64 text-white p-6 overflow-y-auto">
+            <div class="mb-8 text-center">
+                <div class="mb-3" data-logo-target>
+                    <i class="fas fa-egg text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-2" data-app-name>🐔 Egg Farm</h1>
+                <p class="text-purple-200 text-sm">Management System</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="/dashboard-pro-v3.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-chart-line w-5"></i> Dashboard
+                </a>
+                <a href="/input-pro-v4.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-egg w-5"></i> Produksi
+                </a>
+                <a href="/ayam-pro.html" class="flex items-center gap-3 p-3 rounded-lg bg-purple-700">
+                    <i class="fas fa-dove w-5"></i> Manajemen Ayam
+                </a>
+                <a href="/sales-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-shopping-cart w-5"></i> Penjualan
+                </a>
+                <a href="/reports-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-file-alt w-5"></i> Laporan
+                </a>
+                <a href="/settings.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-cog w-5"></i> Pengaturan
+                </a>
+            </nav>
+        </div>
+
+        <!-- MAIN -->
+        <div class="flex-1 flex flex-col">
+            <!-- TOP BAR -->
+            <div class="bg-white border-b border-gray-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">🐔 Manajemen Ayam</h2>
+                        <p class="text-gray-500 text-sm mt-1">Catat ayam masuk, keluar (dijual/mati), dan stok</p>
+                    </div>
+                    <div class="text-right flex items-center gap-4">
+                        <div>
+                            <p class="text-gray-700 font-semibold" id="user-info">User: -</p>
+                            <p class="text-gray-500 text-sm" id="current-date">-</p>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="flex-1 overflow-auto p-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-6">
+                        <p class="text-blue-100 text-sm">Total Ayam Masuk</p>
+                        <p class="text-4xl font-bold mt-2" id="total-masuk">0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg p-6">
+                        <p class="text-orange-100 text-sm">Total Ayam Keluar</p>
+                        <p class="text-4xl font-bold mt-2" id="total-keluar">0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-6">
+                        <p class="text-green-100 text-sm">Stok Ayam Saat Ini</p>
+                        <p class="text-4xl font-bold mt-2" id="stok-ayam">0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-lg p-6">
+                        <p class="text-red-100 text-sm">Total Ayam Mati</p>
+                        <p class="text-4xl font-bold mt-2" id="total-mati">0</p>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="bg-white rounded-lg shadow mb-6">
+                    <div class="flex border-b border-gray-200">
+                        <button onclick="switchTab('masuk')" id="tab-masuk" class="flex-1 px-6 py-4 font-semibold text-gray-700 border-b-2 border-green-500 bg-green-50">
+                            <i class="fas fa-arrow-down text-green-600 mr-2"></i>Ayam Masuk
+                        </button>
+                        <button onclick="switchTab('keluar')" id="tab-keluar" class="flex-1 px-6 py-4 font-semibold text-gray-700 border-b-2 border-transparent hover:border-orange-300">
+                            <i class="fas fa-arrow-up text-orange-600 mr-2"></i>Ayam Keluar
+                        </button>
+                    </div>
+
+                    <!-- TAB MASUK -->
+                    <div id="content-masuk" class="p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-plus-circle text-green-600 mr-2"></i>Tambah Ayam Masuk</h3>
+                        <form onsubmit="addAyamMasuk(event)" class="space-y-4">
+                            <div class="grid grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal</label>
+                                    <input type="date" id="masuk-date" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nomor Kandang</label>
+                                    <select id="masuk-kandang" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                        <option value="">Pilih Kandang</option>
+                                        <option value="1">Kandang 1</option>
+                                        <option value="2">Kandang 2</option>
+                                        <option value="3">Kandang 3</option>
+                                        <option value="4">Kandang 4</option>
+                                        <option value="5">Kandang 5</option>
+                                        <option value="6">Kandang 6</option>
+                                        <option value="7">Kandang 7</option>
+                                        <option value="8">Kandang 8</option>
+                                        <option value="9">Kandang 9</option>
+                                        <option value="10">Kandang 10</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Tingkat</label>
+                                    <select id="masuk-tingkat" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                        <option value="">Pilih Tingkat</option>
+                                        <option value="1">Tingkat 1</option>
+                                        <option value="2">Tingkat 2</option>
+                                        <option value="3">Tingkat 3</option>
+                                        <option value="4">Tingkat 4</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Jumlah Ayam</label>
+                                    <input type="number" id="masuk-qty" min="1" required placeholder="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="flex-1">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Keterangan</label>
+                                    <input type="text" id="masuk-ket" placeholder="Contoh: Ayam dari supplier XYZ" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                                        <i class="fas fa-check mr-2"></i>Tambah
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Table Masuk -->
+                        <div class="mt-6 bg-white rounded-lg shadow">
+                            <div class="p-6 border-b border-gray-200">
+                                <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-list text-green-600 mr-2"></i>Riwayat Ayam Masuk</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50 border-b border-gray-200">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Tanggal</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Kandang</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Tingkat</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Jumlah</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Keterangan</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="masuk-list" class="divide-y divide-gray-200">
+                                        <tr><td colspan="6" class="px-6 py-8 text-center text-gray-500"><i class="fas fa-inbox text-3xl opacity-30 block mb-2"></i>Belum ada data</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB KELUAR -->
+                    <div id="content-keluar" class="p-6 hidden">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-plus-circle text-orange-600 mr-2"></i>Tambah Ayam Keluar</h3>
+                        <form onsubmit="addAyamKeluar(event)" class="space-y-4">
+                            <div class="grid grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal</label>
+                                    <input type="date" id="keluar-date" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nomor Kandang</label>
+                                    <select id="keluar-kandang" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                                        <option value="">Pilih Kandang</option>
+                                        <option value="1">Kandang 1</option>
+                                        <option value="2">Kandang 2</option>
+                                        <option value="3">Kandang 3</option>
+                                        <option value="4">Kandang 4</option>
+                                        <option value="5">Kandang 5</option>
+                                        <option value="6">Kandang 6</option>
+                                        <option value="7">Kandang 7</option>
+                                        <option value="8">Kandang 8</option>
+                                        <option value="9">Kandang 9</option>
+                                        <option value="10">Kandang 10</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Tingkat</label>
+                                    <select id="keluar-tingkat" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                                        <option value="">Pilih Tingkat</option>
+                                        <option value="1">Tingkat 1</option>
+                                        <option value="2">Tingkat 2</option>
+                                        <option value="3">Tingkat 3</option>
+                                        <option value="4">Tingkat 4</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Alasan Keluar</label>
+                                    <select id="keluar-alasan" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                                        <option value="">Pilih Alasan</option>
+                                        <option value="Dijual">💰 Dijual</option>
+                                        <option value="Mati">☠️ Mati</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Jumlah Ayam</label>
+                                    <input type="number" id="keluar-qty" min="1" required placeholder="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Keterangan</label>
+                                    <input type="text" id="keluar-ket" placeholder="Contoh: Penjualan ke toko ABC" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 rounded-lg transition">
+                                        <i class="fas fa-check mr-2"></i>Tambah
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Table Keluar -->
+                        <div class="mt-6 bg-white rounded-lg shadow">
+                            <div class="p-6 border-b border-gray-200">
+                                <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-list text-orange-600 mr-2"></i>Riwayat Ayam Keluar</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50 border-b border-gray-200">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Tanggal</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Kandang</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Tingkat</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Alasan</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Jumlah</th>
+                                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Keterangan</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="keluar-list" class="divide-y divide-gray-200">
+                                        <tr><td colspan="7" class="px-6 py-8 text-center text-gray-500"><i class="fas fa-inbox text-3xl opacity-30 block mb-2"></i>Belum ada data</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ayamMasuk = JSON.parse(localStorage.getItem('eggfarm_ayam_masuk') || '[]');
+        let ayamKeluar = JSON.parse(localStorage.getItem('eggfarm_ayam_keluar') || '[]');
+        
+        document.getElementById('masuk-date').valueAsDate = new Date();
+        document.getElementById('keluar-date').valueAsDate = new Date();
+
+        function loadUserInfo() {
+            const username = localStorage.getItem('username') || 'Guest';
+            const today = new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+            document.getElementById('user-info').textContent = `User: ${username}`;
+            document.getElementById('current-date').textContent = today;
+        }
+
+        function switchTab(tab) {
+            document.getElementById('content-masuk').classList.toggle('hidden', tab !== 'masuk');
+            document.getElementById('content-keluar').classList.toggle('hidden', tab !== 'keluar');
+            document.getElementById('tab-masuk').classList.toggle('bg-green-50', tab === 'masuk');
+            document.getElementById('tab-masuk').classList.toggle('border-green-500', tab === 'masuk');
+            document.getElementById('tab-masuk').classList.toggle('border-transparent', tab !== 'masuk');
+            document.getElementById('tab-keluar').classList.toggle('bg-orange-50', tab === 'keluar');
+            document.getElementById('tab-keluar').classList.toggle('border-orange-500', tab === 'keluar');
+            document.getElementById('tab-keluar').classList.toggle('border-transparent', tab !== 'keluar');
+        }
+
+        function addAyamMasuk(e) {
+            e.preventDefault();
+            const qty = parseInt(document.getElementById('masuk-qty').value);
+            if (qty <= 0) { alert('Jumlah harus lebih dari 0'); return; }
+            
+            ayamMasuk.push({
+                id: Date.now(),
+                date: document.getElementById('masuk-date').value,
+                kandang: document.getElementById('masuk-kandang').value,
+                tingkat: document.getElementById('masuk-tingkat').value,
+                quantity: qty,
+                keterangan: document.getElementById('masuk-ket').value
+            });
+            
+            localStorage.setItem('eggfarm_ayam_masuk', JSON.stringify(ayamMasuk));
+            e.target.reset();
+            document.getElementById('masuk-date').valueAsDate = new Date();
+            updateStats();
+            updateMasukList();
+            alert('✅ Ayam masuk berhasil ditambahkan!');
+        }
+
+        function addAyamKeluar(e) {
+            e.preventDefault();
+            const qty = parseInt(document.getElementById('keluar-qty').value);
+            if (qty <= 0) { alert('Jumlah harus lebih dari 0'); return; }
+            
+            ayamKeluar.push({
+                id: Date.now(),
+                date: document.getElementById('keluar-date').value,
+                kandang: document.getElementById('keluar-kandang').value,
+                tingkat: document.getElementById('keluar-tingkat').value,
+                alasan: document.getElementById('keluar-alasan').value,
+                quantity: qty,
+                keterangan: document.getElementById('keluar-ket').value
+            });
+            
+            localStorage.setItem('eggfarm_ayam_keluar', JSON.stringify(ayamKeluar));
+            e.target.reset();
+            document.getElementById('keluar-date').valueAsDate = new Date();
+            updateStats();
+            updateKeluarList();
+            alert('✅ Ayam keluar berhasil ditambahkan!');
+        }
+
+        function updateStats() {
+            const totalMasuk = ayamMasuk.reduce((sum, a) => sum + a.quantity, 0);
+            const totalKeluar = ayamKeluar.reduce((sum, a) => sum + a.quantity, 0);
+            const totalMati = ayamKeluar.filter(a => a.alasan === 'Mati').reduce((sum, a) => sum + a.quantity, 0);
+            const stok = totalMasuk - totalKeluar;
+            
+            document.getElementById('total-masuk').textContent = totalMasuk;
+            document.getElementById('total-keluar').textContent = totalKeluar;
+            document.getElementById('stok-ayam').textContent = stok;
+            document.getElementById('total-mati').textContent = totalMati;
+        }
+
+        function updateMasukList() {
+            const tbody = document.getElementById('masuk-list');
+            tbody.innerHTML = ayamMasuk.length ? ayamMasuk.map(a => {
+                return `<tr class="hover:bg-gray-50"><td class="px-6 py-4">${a.date}</td><td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Kandang ${a.kandang}</span></td><td class="px-6 py-4"><span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Tingkat ${a.tingkat}</span></td><td class="px-6 py-4 text-right font-semibold">${a.quantity}</td><td class="px-6 py-4">${a.keterangan}</td><td class="px-6 py-4 text-right"><button onclick="deleteMasuk(${a.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button></td></tr>`;
+            }).join('') : '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500"><i class="fas fa-inbox text-3xl opacity-30 block mb-2"></i>Belum ada data</td></tr>';
+        }
+
+        function updateKeluarList() {
+            const tbody = document.getElementById('keluar-list');
+            tbody.innerHTML = ayamKeluar.length ? ayamKeluar.map(a => {
+                const icon = a.alasan === 'Dijual' ? '💰' : '☠️';
+                const color = a.alasan === 'Dijual' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                return `<tr class="hover:bg-gray-50"><td class="px-6 py-4">${a.date}</td><td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Kandang ${a.kandang}</span></td><td class="px-6 py-4"><span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Tingkat ${a.tingkat}</span></td><td class="px-6 py-4"><span class="${color} px-3 py-1 rounded-full text-sm">${icon} ${a.alasan}</span></td><td class="px-6 py-4 text-right font-semibold">${a.quantity}</td><td class="px-6 py-4">${a.keterangan}</td><td class="px-6 py-4 text-right"><button onclick="deleteKeluar(${a.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button></td></tr>`;
+            }).join('') : '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500"><i class="fas fa-inbox text-3xl opacity-30 block mb-2"></i>Belum ada data</td></tr>';
+        }
+
+        function deleteMasuk(id) {
+            if (confirm('Hapus data ini?')) {
+                ayamMasuk = ayamMasuk.filter(a => a.id !== id);
+                localStorage.setItem('eggfarm_ayam_masuk', JSON.stringify(ayamMasuk));
+                updateStats();
+                updateMasukList();
+            }
+        }
+
+        function deleteKeluar(id) {
+            if (confirm('Hapus data ini?')) {
+                ayamKeluar = ayamKeluar.filter(a => a.id !== id);
+                localStorage.setItem('eggfarm_ayam_keluar', JSON.stringify(ayamKeluar));
+                updateStats();
+                updateKeluarList();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = '/login.html';
+        }
+
+        loadUserInfo();
+        updateStats();
+        updateMasukList();
+        updateKeluarList();
+    </script>
+</body>
+</html>

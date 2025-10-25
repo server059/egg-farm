@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penjualan - Egg Farm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        // Function to load utils.js with error handling
+        function loadUtils() {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = '/utils.js';
+                script.onload = () => {
+                    console.log('utils.js loaded successfully');
+                    resolve();
+                };
+                script.onerror = () => {
+                    console.warn('Failed to load utils.js, using fallback implementations');
+                    // Fallback implementations
+                    if (typeof showConfirm !== 'function') {
+                        window.showConfirm = function(message, onConfirm, onCancel) {
+                            if (confirm(message)) {
+                                onConfirm && onConfirm();
+                            } else {
+                                onCancel && onCancel();
+                            }
+                        };
+                    }
+                    if (typeof showToast !== 'function') {
+                        window.showToast = function(message, type = 'info') {
+                            console.log(`[${type.toUpperCase()}] ${message}`);
+                            alert(`[${type}] ${message}`);
+                        };
+                    }
+                    resolve();
+                };
+                document.head.appendChild(script);
+            });
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        @media print { .no-print { display: none; } }
+        
+        /* Dropdown Menu */
+        .dropdown-menu {
+            border: 1px solid #e5e7eb;
+            min-width: 120px;
+        }
+        .dropdown-menu a {
+            display: block;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        .dropdown-menu a:hover {
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- SIDEBAR -->
+        <div class="sidebar w-64 text-white p-6 overflow-y-auto no-print">
+            <div class="mb-8 text-center">
+                <div class="mb-3" data-logo-target>
+                    <i class="fas fa-egg text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-2" data-app-name>🐔 Egg Farm</h1>
+                <p class="text-purple-200 text-sm">Management System</p>
+            </div>
+            <nav class="space-y-2">
+                <a href="/dashboard-pro-v3.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-chart-line w-5"></i> Dashboard
+                </a>
+                <a href="/input-pro-v4.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-egg w-5"></i> Produksi
+                </a>
+                <a href="/ayam-pro.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-dove w-5"></i> Manajemen Ayam
+                </a>
+                <a href="/sales-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg bg-purple-700">
+                    <i class="fas fa-shopping-cart w-5"></i> Penjualan
+                </a>
+                <a href="/reports-pro-v2.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-file-alt w-5"></i> Laporan
+                </a>
+                <a href="/settings.html" class="flex items-center gap-3 p-3 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-cog w-5"></i> Pengaturan
+                </a>
+            </nav>
+        </div>
+
+        <!-- MAIN -->
+        <div class="flex-1 flex flex-col">
+            <!-- TOP BAR -->
+            <div class="bg-white border-b border-gray-200 p-6 shadow-sm no-print">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">💰 Penjualan Telur</h2>
+                        <p class="text-gray-500 text-sm mt-1">Kelola penjualan dengan berbagai kategori telur</p>
+                    </div>
+                    <div class="text-right flex items-center gap-4">
+                        <div>
+                            <p class="text-gray-700 font-semibold" id="user-info">User: -</p>
+                            <p class="text-gray-500 text-sm" id="current-date">-</p>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="flex-1 overflow-auto p-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-4 gap-4 mb-6 no-print">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-6">
+                        <p class="text-blue-100 text-sm">Total Terjual</p>
+                        <p class="text-4xl font-bold mt-2" id="total-sold">0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg p-6">
+                        <p class="text-orange-100 text-sm">Total Revenue</p>
+                        <p class="text-3xl font-bold mt-2" id="total-revenue">Rp 0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-6">
+                        <p class="text-green-100 text-sm">Transaksi Hari Ini</p>
+                        <p class="text-4xl font-bold mt-2" id="today-trans">0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg p-6">
+                        <p class="text-purple-100 text-sm">Rata-rata/Transaksi</p>
+                        <p class="text-3xl font-bold mt-2" id="avg-trans">Rp 0</p>
+                    </div>
+                </div>
+
+                <!-- Form Input Penjualan -->
+                <div class="bg-white rounded-lg shadow p-6 mb-6 no-print">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-plus-circle text-blue-600 mr-2"></i>Input Penjualan Baru</h3>
+                    
+                    <div class="grid grid-cols-4 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal</label>
+                            <input type="date" id="sales-date" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Pembeli</label>
+                            <input type="text" id="sales-buyer" required placeholder="Nama pembeli" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Kemasan</label>
+                            <select id="packaging" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="karton">Karton</option>
+                                <option value="plastik">Plastik</option>
+                                <option value="eceran">Eceran</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Metode Pembayaran</label>
+                            <select id="sale-payment" onchange="togglePaymentFields()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="tunai">💵 Tunai</option>
+                                <option value="transfer">🏦 Transfer Bank</option>
+                                <option value="qris">📱 QRIS</option>
+                                <option value="kredit">🔄 Kredit</option>
+                            </select>
+                        </div>
+                        <div id="reference-container" class="hidden">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">No. Referensi</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="payment-reference" placeholder="Masukkan no. referensi" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <button type="button" onclick="openQRScanner()" class="px-3 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition">
+                                    <i class="fas fa-qrcode"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="dp-container" class="hidden">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">DP (Uang Muka)</label>
+                            <input type="number" id="dp-amount" placeholder="Jumlah DP" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Item Penjualan -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <h4 class="font-bold text-gray-800 mb-3">📦 Detail Telur yang Dijual</h4>
+                        <div id="items-container" class="space-y-3 mb-4"></div>
+                        <button type="button" onclick="addItemRow()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition">
+                            <i class="fas fa-plus mr-2"></i>Tambah Jenis Telur
+                        </button>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="grid grid-cols-3 gap-4 mb-4">
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <p class="text-sm text-gray-600">Total Butir</p>
+                            <p class="text-3xl font-bold text-blue-600" id="total-qty">0</p>
+                        </div>
+                        <div class="bg-orange-50 rounded-lg p-4">
+                            <p class="text-sm text-gray-600">Total Harga</p>
+                            <p class="text-2xl font-bold text-orange-600" id="total-price">Rp 0</p>
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <textarea id="notes" rows="2" placeholder="Catatan (opsional)" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                            <button type="button" onclick="saveSales()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-2 rounded-lg transition h-full">
+                                <i class="fas fa-save mr-2"></i>Simpan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Riwayat Penjualan -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-receipt text-orange-600 mr-2"></i>Riwayat Penjualan</h3>
+                        <div class="flex gap-2">
+                            <select id="filter-payment" onchange="filterSales()" class="px-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="all">Semua Status</option>
+                                <option value="Lunas">Lunas</option>
+                                <option value="DP">DP</option>
+                                <option value="Pending">Belum Lunas</option>
+                            </select>
+                            <input type="text" id="search-buyer" onkeyup="filterSales()" placeholder="Cari pembeli..." class="px-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Tanggal</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Pembeli</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Pembayaran</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Detail Telur</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Total Butir</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Total Harga</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-list" class="divide-y divide-gray-200">
+                                <tr><td colspan="8" class="px-6 py-8 text-center text-gray-500">Belum ada data</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Invoice Container -->
+                <div id="invoiceContainer"></div>
+                
+                <!-- QR Scanner Modal -->
+                <div id="qrScannerModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+                    <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold">🔍 Scan QRIS</h3>
+                            <button onclick="closeQRScanner()" class="text-gray-500 hover:text-gray-700">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <div id="qr-reader" class="w-full"></div>
+                        <div id="qr-reader-results" class="mt-4 text-center text-sm text-gray-600">
+                            Arahkan kamera ke QR Code pembayaran
+                        </div>
+                        <div class="mt-4 flex justify-end gap-2">
+                            <button onclick="closeQRScanner()" class="px-4 py-2 border border-gray-300 rounded-lg">Batal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if showConfirm is available, if not provide a fallback
+        if (typeof showConfirm !== 'function') {
+            console.warn('showConfirm not found in utils.js, using fallback implementation');
+            window.showConfirm = function(message, onConfirm, onCancel) {
+                if (confirm(message)) {
+                    onConfirm && onConfirm();
+                } else {
+                    onCancel && onCancel();
+                }
+            };
+        }
+
+        // Check if showToast is available, if not provide a fallback
+        if (typeof showToast !== 'function') {
+            console.warn('showToast not found in utils.js, using fallback implementation');
+            window.showToast = function(message, type = 'info') {
+                console.log(`[${type.toUpperCase()}] ${message}`);
+                alert(`[${type}] ${message}`);
+            };
+        }
+
+        let productions = JSON.parse(localStorage.getItem('eggfarm_productions') || '[]');
+        let sales = JSON.parse(localStorage.getItem('eggfarm_sales_v2') || '[]');
+        let categories = JSON.parse(localStorage.getItem('eggfarm_categories') || '["OK", "Pecah", "Kecil", "Retak"]');
+        let itemCount = 0;
+        let filteredSales = [];
+let html5QrCode = null;
+
+        document.getElementById('sales-date').valueAsDate = new Date();
+
+        function loadUserInfo() {
+            const username = localStorage.getItem('username') || 'Guest';
+            const today = new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+            document.getElementById('user-info').textContent = `User: ${username}`;
+            document.getElementById('current-date').textContent = today;
+        }
+
+        function addItemRow() {
+            const container = document.getElementById('items-container');
+            const id = itemCount++;
+            const categoryOptions = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            
+            const html = `
+                <div class="flex gap-3 items-end" id="item-${id}">
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Kategori</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm item-category" onchange="updateTotal()">
+                            <option value="">Pilih Kategori</option>
+                            ${categoryOptions}
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah (Butir)</label>
+                        <input type="number" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm item-qty" onchange="updateTotal()" placeholder="0">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Harga/Butir</label>
+                        <input type="number" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm item-price" onchange="updateTotal()" placeholder="0">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Subtotal</label>
+                        <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-100 item-subtotal" readonly>
+                    </div>
+                    <button type="button" onclick="removeItemRow(${id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', html);
+        }
+
+        function removeItemRow(id) {
+            const item = document.getElementById(`item-${id}`);
+            if (item) item.remove();
+            updateTotal();
+        }
+
+        function updateTotal() {
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            document.querySelectorAll('#items-container > div').forEach(row => {
+                const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+                const price = parseInt(row.querySelector('.item-price').value) || 0;
+                const subtotal = qty * price;
+                
+                row.querySelector('.item-subtotal').value = 'Rp ' + subtotal.toLocaleString('id-ID');
+                totalQty += qty;
+                totalPrice += subtotal;
+            });
+
+            document.getElementById('total-qty').textContent = totalQty;
+            document.getElementById('total-price').textContent = 'Rp ' + totalPrice.toLocaleString('id-ID');
+        }
+
+        function saveSales() {
+            const date = document.getElementById('sales-date').value;
+            const buyer = document.getElementById('sales-buyer').value;
+            const paymentMethod = document.getElementById('sale-payment').value;
+            const paymentReference = document.getElementById('payment-reference').value;
+            const dpAmount = parseFloat(document.getElementById('dp-amount').value) || 0;
+            const notes = document.getElementById('notes').value;
+            const packaging = document.getElementById('packaging').value;
+            
+            // Determine payment status
+            let paymentStatus = 'Lunas';
+            if (paymentMethod === 'kredit') {
+                paymentStatus = dpAmount > 0 ? 'DP' : 'Pending';
+            }
+            
+            // Validate reference for bank transfer/QRIS
+            if (['transfer', 'qris'].includes(paymentMethod) && !paymentReference) {
+                showToast('Harap masukkan nomor referensi pembayaran', 'error');
+                return;
+            }
+
+            const items = [];
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            document.querySelectorAll('#items-container > div').forEach(row => {
+                const category = row.querySelector('.item-category').value;
+                const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+                const price = parseInt(row.querySelector('.item-price').value) || 0;
+                
+                if (!category || qty <= 0 || price <= 0) {
+                    alert('Lengkapi semua data item penjualan!');
+                    return;
+                }
+                
+                items.push({category, qty, price, subtotal: qty * price});
+                totalQty += qty;
+                totalPrice += qty * price;
+            });
+
+            if (items.length === 0) return;
+            if (!buyer) { alert('Nama pembeli harus diisi!'); return; }
+
+            const sale = {
+                id: new Date().getTime(),
+                date,
+                buyer,
+                paymentMethod,
+                paymentReference: ['transfer', 'qris'].includes(paymentMethod) ? paymentReference : null,
+                dpAmount: paymentMethod === 'kredit' ? dpAmount : 0,
+                remainingAmount: paymentMethod === 'kredit' ? (totalPrice - dpAmount) : 0,
+                packaging,
+                items: items,
+                totalQty,
+                totalPrice,
+                notes,
+                paymentStatus,
+                createdAt: new Date().toISOString(),
+                notes: notes
+            };
+
+            sales.push(sale);
+            localStorage.setItem('eggfarm_sales_v2', JSON.stringify(sales));
+            
+            generateInvoice(sale);
+            resetForm();
+            updateStats();
+            updateSalesList();
+            alert('✅ Penjualan berhasil dicatat!');
+        }
+
+        function resetForm() {
+            document.getElementById('sales-date').valueAsDate = new Date();
+            document.getElementById('sales-buyer').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('items-container').innerHTML = '';
+            document.getElementById('total-qty').textContent = '0';
+            document.getElementById('total-price').textContent = 'Rp 0';
+            document.getElementById('payment-reference').value = '';
+            document.getElementById('dp-amount').value = '';
+            document.getElementById('reference-container').classList.add('hidden');
+            document.getElementById('dp-container').classList.add('hidden');
+            itemCount = 0;
+            addItemRow(); // Add one empty row
+        }
+
+        function togglePaymentFields() {
+            const paymentMethod = document.getElementById('sale-payment').value;
+            const refContainer = document.getElementById('reference-container');
+            const dpContainer = document.getElementById('dp-container');
+            
+            // Reset fields
+            refContainer.classList.add('hidden');
+            dpContainer.classList.add('hidden');
+            
+            // Show relevant fields based on payment method
+            if (['transfer', 'qris'].includes(paymentMethod)) {
+                refContainer.classList.remove('hidden');
+            } else if (paymentMethod === 'kredit') {
+                dpContainer.classList.remove('hidden');
+            }
+        }
+
+        function updateStats() {
+            const totalSold = sales.reduce((s, s_) => s + s_.totalQty, 0);
+            const totalRev = sales.reduce((s, s_) => s + s_.totalPrice, 0);
+            const todayTrans = sales.filter(s => s.date === new Date().toISOString().split('T')[0]).length;
+            const avgTrans = todayTrans > 0 ? Math.round(totalRev / sales.length) : 0;
+
+            document.getElementById('total-sold').textContent = totalSold;
+            document.getElementById('total-revenue').textContent = 'Rp ' + totalRev.toLocaleString('id-ID');
+            document.getElementById('today-trans').textContent = todayTrans;
+            document.getElementById('avg-trans').textContent = 'Rp ' + avgTrans.toLocaleString('id-ID');
+        }
+
+        function filterSales() {
+            const searchTerm = document.getElementById('search-buyer').value.toLowerCase();
+            const paymentFilter = document.getElementById('filter-payment').value;
+            
+            filteredSales = sales.filter(sale => {
+                const matchesSearch = sale.buyer.toLowerCase().includes(searchTerm);
+                const matchesPayment = paymentFilter === 'all' || sale.paymentStatus === paymentFilter;
+                return matchesSearch && matchesPayment;
+            });
+            
+            updateSalesList();
+        }
+
+        function updateSalesList() {
+            const container = document.getElementById('sales-list');
+            if (sales.length === 0) {
+                container.innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-gray-500">Belum ada data</td></tr>';
+                return;
+            }
+
+            // If no filter applied, use all sales
+            if (!filteredSales || filteredSales.length === 0) {
+                filteredSales = [...sales];
+            }
+
+            let html = '';
+            filteredSales.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach(sale => {
+                const itemsDetail = sale.items.map(i => `${i.qty}x ${i.category}`).join(', ');
+                const payText = sale.paymentMethod === 'tunai' ? '💵 Tunai' : 
+                                  sale.paymentMethod === 'transfer' ? '🏦 Transfer' : 
+                                  sale.paymentMethod === 'qris' ? '📱 QRIS' : '🔄 Kredit';
+                const statusBadge = sale.paymentStatus === 'Lunas' ? 'bg-green-100 text-green-800' : 
+                                  sale.paymentStatus === 'DP' ? 'bg-blue-100 text-blue-800' : 
+                                  'bg-yellow-100 text-yellow-800';
+                const statusText = sale.paymentStatus === 'Lunas' ? 'Lunas' : 
+                                  sale.paymentStatus === 'DP' ? 'DP' : 
+                                  'Pending';
+                html += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">${sale.date}</td>
+                        <td class="px-6 py-4 font-semibold">${sale.buyer}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                ${payText}
+                                ${sale.paymentReference ? 
+                                    `<span class="ml-2 text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                                        ${sale.paymentReference}
+                                    </span>` : ''}
+                            </div>
+                            ${sale.dpAmount > 0 ? 
+                                `<div class="text-xs text-gray-500 mt-1">
+                                    DP: ${formatCurrency(sale.dpAmount)}
+                                    ${sale.remainingAmount > 0 ? 
+                                        `<br>Sisa: ${formatCurrency(sale.remainingAmount)}` : ''}
+                                </div>` : ''}
+                        </td>
+                        <td class="px-6 py-4 text-sm">${itemsDetail}</td>
+                        <td class="px-6 py-4 text-right">${sale.totalQty}</td>
+                        <td class="px-6 py-4 text-right font-semibold text-green-600">Rp ${sale.totalPrice.toLocaleString('id-ID')}</td>
+                        <td class="px-6 py-4">
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown('status-dropdown-${sale.id}', event)" class="px-3 py-1 rounded-full text-sm ${statusBadge} cursor-pointer hover:opacity-80">
+                                    ${statusText} <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                                </button>
+                                <div id="status-dropdown-${sale.id}" class="dropdown-menu hidden absolute z-10 mt-1 w-32 bg-white rounded-md shadow-lg">
+                                    <a href="#" onclick="event.stopPropagation(); return updatePaymentStatus('${sale.id}', 'Lunas', event);" class="block px-4 py-2 text-sm text-green-700 hover:bg-green-50">Lunas</a>
+                                    <a href="#" onclick="event.stopPropagation(); return updatePaymentStatus('${sale.id}', 'DP', event);" class="block px-4 py-2 text-sm text-blue-700 hover:bg-blue-50">DP</a>
+                                    <a href="#" onclick="event.stopPropagation(); return updatePaymentStatus('${sale.id}', 'Pending', event);" class="block px-4 py-2 text-sm text-yellow-700 hover:bg-yellow-50">Belum Lunas</a>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="printInvoice(${sale.id})" class="text-blue-600 hover:text-blue-800 mr-3" title="Cetak Nota">
+                                <i class="fas fa-print"></i>
+                            </button>
+                            <button onclick="deleteSales(${sale.id})" class="text-red-600 hover:text-red-800" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function generateInvoice(sale) {
+            const itemsHtml = sale.items.map(i => `
+                <tr class="border-b border-gray-300">
+                    <td class="py-2">Telur ${i.category}</td>
+                    <td class="text-right py-2">${i.qty} butir</td>
+                    <td class="text-right py-2">Rp ${i.price.toLocaleString('id-ID')}</td>
+                    <td class="text-right py-2 font-bold">Rp ${i.subtotal.toLocaleString('id-ID')}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('invoiceContainer').innerHTML = `
+                <div class="bg-white rounded-lg shadow p-8 mt-8" id="invoice-${sale.id}">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold">🐔 EGG FARM</h1>
+                        <p class="text-gray-600">Jl. Peternakan No. 123 | Telp: 0812-3456-7890</p>
+                    </div>
+                    <div class="border-t-2 border-b-2 border-gray-300 py-4 mb-6">
+                        <h2 class="text-2xl font-bold text-center">NOTA PENJUALAN</h2>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <p class="text-sm"><strong>No. Nota:</strong> ${sale.id}</p>
+                            <p class="text-sm"><strong>Tanggal:</strong> ${new Date(sale.date).toLocaleDateString('id-ID')}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm"><strong>Pembeli:</strong> ${sale.buyer}</p>
+                            <p class="text-sm"><strong>Kemasan:</strong> ${sale.packaging}</p>
+                        </div>
+                    </div>
+                    <table class="w-full mb-8">
+                        <thead>
+                            <tr class="border-b-2 border-gray-300">
+                                <th class="text-left py-2">Deskripsi</th>
+                                <th class="text-right py-2">Jumlah</th>
+                                <th class="text-right py-2">Harga</th>
+                                <th class="text-right py-2">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>${itemsHtml}</tbody>
+                    </table>
+                    <div class="flex justify-end mb-8">
+                        <div class="w-64">
+                            <div class="flex justify-between border-t-2 border-gray-300 pt-2">
+                                <span class="font-bold text-lg">TOTAL:</span>
+                                <span class="font-bold text-lg">Rp ${sale.totalPrice.toLocaleString('id-ID')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${s.notes ? `<p class="text-sm text-gray-600 mb-8"><strong>Catatan:</strong> ${s.notes}</p>` : ''}
+                    <div class="text-center text-sm text-gray-600 mt-12 pt-8 border-t border-gray-300">
+                        <p>Terima kasih atas pembelian Anda!</p>
+                    </div>
+                    <div class="text-center mt-8 no-print">
+                        <button onclick="printInvoice(${s.id})" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg">🖨️ Print</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function printInvoice(id) {
+            const inv = document.getElementById(`invoice-${id}`);
+            const w = window.open('', '', 'height=600,width=800');
+            w.document.write(inv.outerHTML);
+            w.document.close();
+            w.print();
+        }
+
+        function deleteSales(id) {
+            showConfirm('Hapus data penjualan ini?', function() {
+                sales = sales.filter(s => s.id !== id);
+                localStorage.setItem('eggfarm_sales_v2', JSON.stringify(sales));
+                updateSalesList();
+                updateStats();
+                showToast('Data penjualan berhasil dihapus', 'success');
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            window.location.href = '/login.html';
+        }
+
+        // Inisialisasi QR Scanner
+        function initQRScanner() {
+            html5QrCode = new Html5Qrcode("qr-reader");
+        }
+
+        // Buka modal scanner
+        function openQRScanner() {
+            const modal = document.getElementById('qrScannerModal');
+            modal.classList.remove('hidden');
+            
+            // Mulai scan
+            html5QrCode.start(
+                { facingMode: "environment" }, 
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 }
+                },
+                onQRCodeScanned,
+                (errorMessage) => {
+                    // console.error(errorMessage);
+                }
+            ).catch(err => {
+                console.error("Gagal memulai kamera:", err);
+                showToast('Gagal mengakses kamera', 'error');
+                closeQRScanner();
+            });
+        }
+
+        // Handle hasil scan
+        function onQRCodeScanned(decodedText, decodedResult) {
+            // Format QRIS biasanya dimulai dengan '000201' dan berisi ID transaksi
+            if (decodedText) {
+                // Coba ekstrak kode referensi dari QRIS
+                let reference = '';
+                
+                // Format 1: Kode referensi langsung
+                if (decodedText.match(/^\d{6,20}$/)) {
+                    reference = decodedText;
+                } 
+                // Format 2: Kode QRIS standard (contoh)
+                else if (decodedText.includes('IDI')) {
+                    // Ekstrak kode referensi dari string QRIS
+                    const idMatch = decodedText.match(/IDI(\d+)/);
+                    if (idMatch && idMatch[1]) {
+                        reference = idMatch[1];
+                    }
+                }
+                
+                if (reference) {
+                    document.getElementById('payment-reference').value = reference;
+                    showToast('Kode QRIS berhasil dipindai', 'success');
+                } else {
+                    // Jika tidak bisa mengekstrak, gunakan full text
+                    document.getElementById('payment-reference').value = decodedText.substring(0, 50);
+                    showToast('Kode QRIS tidak dikenali, gunakan kode referensi manual', 'warning');
+                }
+                
+                closeQRScanner();
+            }
+        }
+
+        // Tutup scanner
+        function closeQRScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    console.log("QR Code scanning stopped.");
+                }).catch(err => {
+                    console.error("Error stopping scanner:", err);
+                });
+            }
+            document.getElementById('qrScannerModal').classList.add('hidden');
+            document.getElementById('qr-reader-results').textContent = 'Arahkan kamera ke QR Code pembayaran';
+        }
+
+        // Close all dropdowns
+        function closeAllDropdowns() {
+            document.querySelectorAll('.dropdown-menu').forEach(dropdown => {
+                dropdown.classList.add('hidden');
+            });
+        }
+
+        // Toggle dropdown status
+        function toggleDropdown(id, event) {
+            if (event) {
+                event.stopPropagation();
+            }
+            
+            // Close all other dropdowns first
+            document.querySelectorAll('.dropdown-menu').forEach(dropdown => {
+                if (dropdown.id !== id) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+            
+            // Toggle the clicked dropdown
+            const dropdown = document.getElementById(id);
+            if (dropdown) {
+                const isHidden = dropdown.classList.contains('hidden');
+                closeAllDropdowns();
+                if (isHidden) {
+                    dropdown.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Update status pembayaran
+        function updatePaymentStatus(saleId, newStatus, event) {
+            // Prevent default anchor behavior and stop propagation
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            console.group('=== DEBUG: updatePaymentStatus ===');
+            console.log('Initial values:', { saleId, newStatus, type: typeof saleId });
+            
+            // Check if sales array exists and is an array
+            if (!Array.isArray(sales)) {
+                console.error('Sales data is not an array:', sales);
+                showToast('Error: Data penjualan tidak valid', 'error');
+                return false;
+            }
+
+            // Create a safe reference to the saleId
+            const targetSaleId = typeof saleId === 'string' && !isNaN(saleId) ? parseInt(saleId, 10) : saleId;
+            
+            // Find the sale first to ensure it exists
+            const saleIndex = sales.findIndex(s => String(s.id) === String(targetSaleId));
+            
+            if (saleIndex === -1) {
+                console.error('Sale not found with ID:', targetSaleId);
+                console.error('Available sale IDs:', sales.map(s => s.id));
+                showToast('Transaksi tidak ditemukan', 'error');
+                console.groupEnd();
+                return false;
+            }
+
+            // Store a reference to the original sale
+            const originalSale = JSON.parse(JSON.stringify(sales[saleIndex]));
+            
+            // Show confirmation dialog
+            showConfirm(`Ubah status pembayaran menjadi "${newStatus}"?`, function() {
+                try {
+                    console.log('Updating sale with ID:', targetSaleId);
+                    
+                    // Update the sale status
+                    sales[saleIndex].paymentStatus = newStatus;
+                    
+                    // If status is changed to 'Lunas', set remaining amount to 0
+                    if (newStatus === 'Lunas') {
+                        sales[saleIndex].remainingAmount = 0;
+                    }
+                    
+                    // Update timestamp
+                    sales[saleIndex].updatedAt = new Date().toISOString();
+                    
+                    try {
+                        // Save to localStorage
+                        localStorage.setItem('eggfarm_sales_v2', JSON.stringify(sales));
+                        console.log('Successfully saved to localStorage');
+                        
+                        // Update UI
+                        updateSalesList();
+                        updateStats();
+                        
+                        // Show success message
+                        showToast('Status pembayaran berhasil diupdate', 'success');
+                    } catch (storageError) {
+                        console.error('Error saving to localStorage:', storageError);
+                        // Revert changes if save fails
+                        sales[saleIndex] = originalSale;
+                        showToast('Gagal menyimpan perubahan', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error updating payment status:', error);
+                    showToast('Terjadi kesalahan saat mengupdate status', 'error');
+                } finally {
+                    console.groupEnd();
+                }
+            });
+            
+            // Close all dropdowns
+            closeAllDropdowns();
+            
+            return false;
+        }
+
+        // Inisialisasi aplikasi setelah utils.js dimuat
+        async function initializeApp() {
+            try {
+                console.log('Initializing application...');
+                
+                // Load user info and update UI
+                loadUserInfo();
+                updateStats();
+                updateSalesList();
+                initQRScanner();
+                
+                // Close dropdown saat klik di luar
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.dropdown') && !e.target.matches('.dropdown-menu, .dropdown-menu *')) {
+                        closeAllDropdowns();
+                    }
+                });
+                
+                // Close dropdowns when clicking escape
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeAllDropdowns();
+                    }
+                });
+                
+                console.log('Application initialized successfully');
+            } catch (error) {
+                console.error('Error initializing application:', error);
+                alert('Terjadi kesalahan saat memuat aplikasi. Silakan muat ulang halaman.');
+            }
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('DOM fully loaded');
+            try {
+                // Pastikan utils.js dimuat terlebih dahulu
+                await loadUtils();
+                // Inisialisasi aplikasi
+                await initializeApp();
+            } catch (error) {
+                console.error('Failed to initialize:', error);
+                alert('Gagal memuat komponen yang diperlukan. Silakan muat ulang halaman.');
+            }
+        });
+    </script>
+</body>
+</html>
