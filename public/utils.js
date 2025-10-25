@@ -1,3 +1,10 @@
+// Supabase Configuration
+const SUPABASE_URL = 'https://kqfreqzkpsasdouotepr.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxZnJlcXprcHNhc2RvdW90ZXByIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEzNjEwMzUsImV4cCI6MjA3NjkzNzAzNX0.uhvE_ABQDoV0tKjuUlbHmNZ5cUX23ZwtoozClrsqQ9g';
+
+// Initialize Supabase Client
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 // Toast Notifications
 function showToast(message, type = 'success') {
     const toastId = 'toast-' + Date.now();
@@ -216,6 +223,80 @@ function setupSessionTimeout(minutes = 30) {
 
 // Auto load branding on script load
 loadAppBranding();
+
+// ======================
+// SUPABASE FUNCTIONS
+// ======================
+
+// Get All Productions
+async function getAllProductions() {
+    try {
+        const { data, error } = await supabase
+            .from('productions')
+            .select('*')
+            .order('date', { ascending: false });
+            
+        if (error) throw error;
+        return data || [];
+    } catch (error) {
+        console.error('Error getting productions:', error);
+        showToast('Gagal memuat data produksi', 'error');
+        return [];
+    }
+}
+
+// Add New Production
+async function addProduction(productionData) {
+    try {
+        const { data, error } = await supabase
+            .from('productions')
+            .insert([productionData]);
+            
+        if (error) throw error;
+        showToast('Data produksi berhasil disimpan', 'success');
+        return data;
+    } catch (error) {
+        console.error('Error adding production:', error);
+        showToast('Gagal menyimpan data produksi', 'error');
+        return null;
+    }
+}
+
+// Update Production
+async function updateProduction(id, updates) {
+    try {
+        const { data, error } = await supabase
+            .from('productions')
+            .update(updates)
+            .eq('id', id);
+            
+        if (error) throw error;
+        showToast('Data produksi berhasil diperbarui', 'success');
+        return data;
+    } catch (error) {
+        console.error('Error updating production:', error);
+        showToast('Gagal memperbarui data produksi', 'error');
+        return null;
+    }
+}
+
+// Delete Production
+async function deleteProduction(id) {
+    try {
+        const { error } = await supabase
+            .from('productions')
+            .delete()
+            .eq('id', id);
+            
+        if (error) throw error;
+        showToast('Data produksi berhasil dihapus', 'success');
+        return true;
+    } catch (error) {
+        console.error('Error deleting production:', error);
+        showToast('Gagal menghapus data produksi', 'error');
+        return false;
+    }
+}
 
 // Load App Logo on page load
 window.addEventListener('load', loadAppBranding);

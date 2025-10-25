@@ -6,6 +6,7 @@
     <title>Produksi - Egg Farm</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/utils.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -76,7 +77,7 @@
                 <!-- Form -->
                 <div class="bg-white rounded-lg shadow p-6 mb-6">
                     <h3 class="text-lg font-bold text-gray-800 mb-4"><i class="fas fa-plus-circle text-green-600 mr-2"></i>Tambah Produksi</h3>
-                    <form onsubmit="addProduction(event)" class="space-y-4">
+                    <form id="production-form" onsubmit="handleSubmit(event)" class="space-y-4">
                         <div class="grid grid-cols-4 gap-4">
                             <div>
                                 <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal</label>
@@ -175,7 +176,7 @@
     </div>
 
     <script>
-        let productions = JSON.parse(localStorage.getItem('eggfarm_productions') || '[]');
+        let productions = [];
 
         function loadUserInfo() {
             const username = localStorage.getItem('username') || 'Guest';
@@ -186,101 +187,172 @@
 
         function handleCategoryChange() {
             const category = document.getElementById('prod-category').value;
-            if (category === 'new') {
+            if (category === 'add-new') {
                 const newCat = prompt('Masukkan nama kategori baru:');
                 if (newCat) {
-                    let categories = JSON.parse(localStorage.getItem('eggfarm_categories') || '[]');
-                    if (!categories.includes(newCat)) {
-                        categories.push(newCat);
-                        localStorage.setItem('eggfarm_categories', JSON.stringify(categories));
-                        showToast('✓ Kategori baru berhasil ditambahkan!', 'success');
-                    }
+                    saveCategory(newCat);
                     document.getElementById('prod-category').value = newCat;
-                } else {
-                    document.getElementById('prod-category').value = '';
                 }
             }
         }
 
-        function addProduction(event) {
+        async function getAllProductions() {
+            try {
+                const { data, error } = await supabase.from('productions').select('*');
+                if (error) {
+                    console.error('Error loading productions:', error);
+                    return [];
+                }
+                return data;
+            } catch (error) {
+                console.error('Error loading productions:', error);
+                return [];
+            }
+        }
+
+        async function deleteProduction(id) {
+            try {
+                const { data, error } = await supabase.from('productions').delete().eq('id', id);
+                if (error) {
+                    showToast('Gagal menghapus data produksi', 'error');
+                    return false;
+                }
+                showToast('Data produksi berhasil dihapus', 'success');
+                return true;
+            } catch (error) {
+                console.error('Error deleting production:', error);
+                showToast('Gagal menghapus data produksi', 'error');
+                return false;
+            }
+        }
+
+        // Fungsi untuk menyimpan kategori baru
+        async function saveCategory(categoryName) {
+            try {
+                const { data, error } = await supabase
+                    .from('categories')
+                    .insert([{ name: categoryName }]);
+                
+                if (error) throw error;
+                showToast('Kategori berhasil ditambahkan', 'success');
+                return data;
+            } catch (error) {
+                console.error('Error saving category:', error);
+                showToast('Gagal menambahkan kategori', 'error');
+                return null;
+            }
+        }
+
+        // Fungsi untuk menambahkan produksi baru
+        async function saveProduction(productionData) {
+            try {
+                const { data, error } = await supabase
+                    .from('productions')
+                    .insert([productionData]);
+                
+                if (error) throw error;
+                showToast('Data produksi berhasil disimpan', 'success');
+                return data;
+            } catch (error) {
+                console.error('Error saving production:', error);
+                showToast('Gagal menyimpan data produksi', 'error');
+                return null;
+            }
+        }
+
+        // Fungsi untuk menangani submit form
+        async function handleSubmit(event) {
             event.preventDefault();
             
-            const date = document.getElementById('prod-date').value;
-            const kandang = document.getElementById('prod-kandang').value;
-            const tingkat = document.getElementById('prod-tingkat').value;
-            const category = document.getElementById('prod-category').value;
-            const qty = parseInt(document.getElementById('prod-qty').value);
+            const date = document.getElementById('date').value;
+            const kandang = document.getElementById('kandang').value;
+            const tingkat = document.getElementById('tingkat').value;
+            const category = document.getElementById('category').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const notes = document.getElementById('notes').value || '-';
 
-            if (!date || !kandang || !tingkat || !category || !qty) {
-                showToast('✕ Semua field harus diisi!', 'error');
+            if (!date || !kandang || !tingkat || !category || isNaN(quantity) || quantity <= 0) {
+                showToast('Harap isi semua field dengan benar', 'error');
                 return;
             }
 
-            if (qty <= 0) {
-                showToast('✕ Jumlah harus lebih dari 0!', 'error');
-                return;
+            const productionData = {
+                date,
+                kandang,
+                tingkat,
+                category,
+                quantity,
+                notes
+            };
+
+            const result = await saveProduction(productionData);
+            if (result) {
+                document.getElementById('production-form').reset();
+                await updateTable();
             }
-
-            productions.push({
-                id: Date.now(), 
-                date: date, 
-                kandang: kandang,
-                tingkat: tingkat,
-                category: category,
-                quantity: qty
-            });
-
-            localStorage.setItem('eggfarm_productions', JSON.stringify(productions));
-            showToast('✓ Data produksi berhasil ditambahkan!', 'success');
-            
-            document.getElementById('prod-date').value = '';
-            document.getElementById('prod-kandang').value = '';
-            document.getElementById('prod-tingkat').value = '';
-            document.getElementById('prod-category').value = '';
-            document.getElementById('prod-qty').value = '';
-            
-            updateTable();
         }
 
-        function deleteProduction(id) {
-            showConfirm(
-                'Apakah Anda yakin ingin menghapus data ini?',
-                function() {
-                    productions = productions.filter(p => p.id !== id);
-                    localStorage.setItem('eggfarm_productions', JSON.stringify(productions));
-                    showToast('✓ Data berhasil dihapus!', 'success');
-                    updateTable();
+        async function deleteProduction(id) {
+            const confirmed = await showConfirm('Apakah Anda yakin ingin menghapus data ini?');
+            if (confirmed) {
+                const success = await deleteProduction(id);
+                if (success) {
+                    await updateTable();
                 }
-            );
+            }
         }
 
-        function updateTable() {
-            const tbody = document.getElementById('prod-tbody');
-            if (productions.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">Belum ada data produksi</td></tr>';
-                return;
+        async function updateTable() {
+            const tbody = document.querySelector('#prod-table tbody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8"><div class="animate-pulse">Memuat data...</div></td></tr>';
+            
+            try {
+                const productions = await getAllProductions();
+                
+                if (productions.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-500">Tidak ada data produksi</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                
+                productions.forEach(prod => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">${formatDate(prod.date)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">Kandang ${prod.kandang}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">Tingkat ${prod.tingkat}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${prod.category}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right">${prod.quantity.toLocaleString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${prod.notes}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right">
+                            <button onclick="deleteProduction('${prod.id}')" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error loading productions:', error);
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-red-500">Gagal memuat data. Silakan refresh halaman.</td></tr>';
             }
-
-            tbody.innerHTML = productions.map(p => `
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4">${p.date}</td>
-                    <td class="px-6 py-4">Kandang ${p.kandang}</td>
-                    <td class="px-6 py-4">Tingkat ${p.tingkat}</td>
-                    <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">${p.category}</span></td>
-                    <td class="px-6 py-4 text-right font-semibold">${p.quantity} butir</td>
-                    <td class="px-6 py-4 text-center">
-                        <button onclick="deleteProduction(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded transition text-sm">
-                            <i class="fas fa-trash"></i> Hapus
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
         }
 
         function logout() {
             localStorage.removeItem('username');
             localStorage.removeItem('userRole');
             window.location.href = '/login.html';
+        }
+
+        function loadUserInfo() {
+            const username = localStorage.getItem('username') || 'Guest';
+            const today = new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+            document.getElementById('user-info').textContent = `User: ${username}`;
+            document.getElementById('current-date').textContent = today;
         }
 
         loadUserInfo();
